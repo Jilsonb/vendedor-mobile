@@ -45,9 +45,7 @@
     {{-- SIDEBAR --}}
     <aside class="main-sidebar sidebar-dark-primary elevation-4">
         <a href="{{ route('operator.dashboard') }}" class="brand-link text-center">
-            <span class="brand-text font-weight-bold">
-                {{ config('app.name') }}
-            </span>
+            <span class="brand-text font-weight-bold">JB Engineer</span>
         </a>
 
         <div class="sidebar">

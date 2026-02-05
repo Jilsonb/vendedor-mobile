@@ -80,10 +80,12 @@
                     <table class="table table-bordered table-hover mt-3">
                         <thead>
                             <tr>
+                                <th>Imagem</th>
                                 <th>Nome</th>
                                 <th>IMEI</th>
                                 <th>Custo Total</th>
                                 <th>Preco Venda</th>
+                                <th>Preco Publico</th>
                                 <th>Conta</th>
                                 <th>Registado por</th>
                                 <th>Data</th>
@@ -94,10 +96,18 @@
                         <tbody>
                             @forelse($products as $product)
                                 <tr>
+                                    <td>
+                                        @if($product->image_url)
+                                            <img src="{{ $product->image_url }}" alt="{{ $product->name }}" style="width:48px;height:48px;object-fit:cover;border-radius:6px;">
+                                        @else
+                                            <span class="text-muted">-</span>
+                                        @endif
+                                    </td>
                                     <td>{{ $product->name }}</td>
                                     <td>{{ $product->imei ?? '-' }}</td>
                                     <td>{{ number_format($product->total_cost, 2) }} Kz</td>
                                     <td>{{ $product->sale_price_kz ? number_format($product->sale_price_kz, 2) . ' Kz' : '-' }}</td>
+                                    <td>{{ $product->public_price_kz ? number_format($product->public_price_kz, 2) . ' Kz' : '-' }}</td>
                                     <td>{{ $product->account->name ?? '-' }}</td>
                                     <td>{{ $product->creator->name ?? '-' }}</td>
                                     <td>{{ $product->created_at->format('d/m/Y') }}</td>
@@ -155,6 +165,26 @@
                                 <label>IMEI</label>
                                 <input type="text" class="form-control" wire:model.defer="imei">
                                 @error('imei') <span class="text-danger">{{ $message }}</span> @enderror
+                            </div>
+
+                            <div class="col-md-6 form-group">
+                                <label>Imagem (URL eBay ou link)</label>
+                                <input type="url" class="form-control" wire:model.defer="image_url" placeholder="Cole o link do item eBay">
+                                @error('image_url') <span class="text-danger">{{ $message }}</span> @enderror
+                            </div>
+
+                            <div class="col-md-6 form-group">
+                                <label>ID do item eBay</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" wire:model.defer="ebay_item_id" placeholder="Ex: 1234567890">
+                                    <div class="input-group-append">
+                                        <button class="btn btn-outline-secondary" type="button" wire:click="fetchEbayImage">Buscar imagem</button>
+                                    </div>
+                                </div>
+                                @error('ebay_item_id') <span class="text-danger">{{ $message }}</span> @enderror
+                            </div>
+                                <input type="url" class="form-control" wire:model.defer="image_url" placeholder="Cole o link do item eBay">
+                                @error('image_url') <span class="text-danger">{{ $message }}</span> @enderror
                             </div>
 
                             <div class="col-md-3 form-group">

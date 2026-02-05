@@ -1,22 +1,26 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Auth\SocialAuthController;
 use App\Livewire\Products\ManageProducts;
 use App\Livewire\Sales\ManageSales;
 use App\Livewire\Installments\ManageInstallments;
 use App\Livewire\Exchanges\ManageExchanges;
 use App\Livewire\Admin\AdminDashboard;
 use App\Livewire\Admin\AuditDashboard;
+use App\Livewire\Admin\ProductRequests;
 use App\Livewire\Operator\OperatorDashboard;
 use App\Livewire\Operator\OperatorSales;
 use App\Livewire\Operator\OperatorProducts;
 use App\Livewire\Operator\CreateSale;
 use App\Livewire\Accounts\ManageAccounts;
 use App\Livewire\Finance\FinanceDashboard;
+use App\Livewire\Public\PublicCatalog;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', PublicCatalog::class)->name('public.catalog');
+
+Route::get('/auth/facebook', [SocialAuthController::class, 'redirect'])->name('auth.facebook.redirect');
+Route::get('/auth/facebook/callback', [SocialAuthController::class, 'callback'])->name('auth.facebook.callback');
 
 Route::middleware([
     'auth:sanctum',
@@ -73,6 +77,8 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/admin/contas', ManageAccounts::class)->name('admin.accounts');
         Route::get('/admin/financeiro', FinanceDashboard::class)->name('admin.finance');
         Route::get('/admin/auditoria', AuditDashboard::class)->name('admin.audit');
+        Route::get('/admin/usuarios', \App\Livewire\Admin\ManageUsers::class)->name('admin.users');
+        Route::get('/admin/pedidos', ProductRequests::class)->name('admin.requests');
     });
 
 });

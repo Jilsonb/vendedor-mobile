@@ -51,7 +51,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Gate::define('operator', function ($user) {
-            return !$user->isAdmin();
+            return $user->isOperator();
         });
     }
 }

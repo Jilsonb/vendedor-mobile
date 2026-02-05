@@ -44,5 +44,10 @@
                 </x-button>
             </div>
         </form>
-    </x-authentication-card>
+    <div class="mt-4">
+    <a href="{{ route('auth.facebook.redirect') }}" class="btn btn-outline-primary w-100">
+        Entrar com Facebook
+    </a>
+</div>
+</x-authentication-card>
 </x-guest-layout>

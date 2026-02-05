@@ -9,6 +9,8 @@ use App\Models\ExchangeRate;
 use App\Models\Transaction;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\WithPagination;
 use Livewire\Attributes\Layout;
@@ -21,6 +23,8 @@ class ManageProducts extends Component
 
     public $name;
     public $imei;
+    public $image_url;
+    public $ebay_item_id;
     public $purchase_price_usd;
     public $transport_usd = 0;
     public $exchange_rate;
@@ -31,6 +35,7 @@ class ManageProducts extends Component
     public $bank_fees_kz = 0;
     public $vat_kz = 0;
     public $sale_price_kz;
+    public $public_price_kz;
     public $operator_profit_percent = 0;
     public $account_id;
 
@@ -82,6 +87,8 @@ class ManageProducts extends Component
         $this->validate([
             'name' => 'required|string|max:255',
             'imei' => 'nullable|string|max:255|unique:products,imei',
+            'image_url' => 'nullable|url|max:2048',
+            'ebay_item_id' => 'nullable|string|max:50',
             'purchase_price_usd' => 'required|numeric|min:0',
             'transport_usd' => 'nullable|numeric|min:0',
             'exchange_rate' => 'required|numeric|min:0',
@@ -92,9 +99,25 @@ class ManageProducts extends Component
             'customs_fee' => 'nullable|numeric|min:0',
             'other_costs' => 'nullable|numeric|min:0',
             'sale_price_kz' => 'nullable|numeric|min:0',
+            'public_price_kz' => 'nullable|numeric|min:0',
             'operator_profit_percent' => 'nullable|numeric|min:0|max:100',
             'account_id' => 'required|exists:accounts,id',
         ]);
+
+        if (!$this->ebay_item_id) {
+            $this->ebay_item_id = $this->extractEbayItemIdFromUrl($this->image_url);
+        }
+
+        if (!$this->image_url && $this->ebay_item_id) {
+            $this->fetchEbayImageSilently();
+        }
+
+        if ($this->image_url && str_contains($this->image_url, "ebay")) {
+            $local = $this->storeImageLocally($this->image_url);
+            if ($local) {
+                $this->image_url = $local;
+            }
+        }
 
         $usdTotal = (float) $this->purchase_price_usd + (float) ($this->transport_usd ?? 0);
         $purchaseKz = $usdTotal * (float) $this->exchange_rate;
@@ -110,6 +133,8 @@ class ManageProducts extends Component
             $product = Product::create([
                 'name' => $this->name,
                 'imei' => $this->imei ?: null,
+                'image_url' => $this->image_url ?: null,
+                'ebay_item_id' => $this->ebay_item_id ?: null,
                 'purchase_price_usd' => $this->purchase_price_usd,
                 'transport_usd' => $this->transport_usd ?? 0,
                 'exchange_rate' => $this->exchange_rate,
@@ -168,6 +193,8 @@ class ManageProducts extends Component
         $this->editingId = $product->id;
         $this->name = $product->name;
         $this->imei = $product->imei;
+        $this->image_url = $product->image_url;
+        $this->ebay_item_id = $product->ebay_item_id;
         $this->purchase_price_usd = $product->purchase_price_usd;
         $this->transport_usd = $product->transport_usd;
         $this->exchange_rate = $product->exchange_rate;
@@ -178,6 +205,7 @@ class ManageProducts extends Component
         $this->customs_fee = $product->customs_fee;
         $this->other_costs = $product->other_costs;
         $this->sale_price_kz = $product->sale_price_kz;
+        $this->public_price_kz = $product->public_price_kz;
         $this->operator_profit_percent = $product->operator_profit_percent ?? 0;
         $this->account_id = $product->account_id;
         $this->activeTab = 'create';
@@ -214,6 +242,8 @@ class ManageProducts extends Component
                 'max:255',
                 Rule::unique('products', 'imei')->ignore($product->id),
             ],
+            'image_url' => 'nullable|url|max:2048',
+            'ebay_item_id' => 'nullable|string|max:50',
             'purchase_price_usd' => 'required|numeric|min:0',
             'transport_usd' => 'nullable|numeric|min:0',
             'exchange_rate' => 'required|numeric|min:0',
@@ -224,9 +254,25 @@ class ManageProducts extends Component
             'customs_fee' => 'nullable|numeric|min:0',
             'other_costs' => 'nullable|numeric|min:0',
             'sale_price_kz' => 'nullable|numeric|min:0',
+            'public_price_kz' => 'nullable|numeric|min:0',
             'operator_profit_percent' => 'nullable|numeric|min:0|max:100',
             'account_id' => 'required|exists:accounts,id',
         ]);
+
+        if (!$this->ebay_item_id) {
+            $this->ebay_item_id = $this->extractEbayItemIdFromUrl($this->image_url);
+        }
+
+        if (!$this->image_url && $this->ebay_item_id) {
+            $this->fetchEbayImageSilently();
+        }
+
+        if ($this->image_url && str_contains($this->image_url, "ebay")) {
+            $local = $this->storeImageLocally($this->image_url);
+            if ($local) {
+                $this->image_url = $local;
+            }
+        }
 
         $usdTotal = (float) $this->purchase_price_usd + (float) ($this->transport_usd ?? 0);
         $purchaseKz = $usdTotal * (float) $this->exchange_rate;
@@ -246,6 +292,8 @@ class ManageProducts extends Component
             $product->update([
                 'name' => $this->name,
                 'imei' => $this->imei ?: null,
+                'image_url' => $this->image_url ?: null,
+                'ebay_item_id' => $this->ebay_item_id ?: null,
                 'purchase_price_usd' => $this->purchase_price_usd,
                 'transport_usd' => $this->transport_usd ?? 0,
                 'exchange_rate' => $this->exchange_rate,
@@ -258,6 +306,7 @@ class ManageProducts extends Component
                 'other_costs' => $this->other_costs ?? 0,
                 'total_cost' => $newTotal,
                 'sale_price_kz' => $this->sale_price_kz ?? null,
+                'public_price_kz' => $this->public_price_kz ?? null,
                 'account_id' => $this->account_id,
                 'operator_profit_percent' => $this->isAdminMode
                     ? ($this->operator_profit_percent ?? 0)
@@ -310,6 +359,130 @@ class ManageProducts extends Component
         $this->resetForm();
     }
 
+    public function fetchEbayImage(): void
+    {
+        if (!$this->ebay_item_id) {
+            $this->ebay_item_id = $this->extractEbayItemIdFromUrl($this->image_url);
+        }
+
+        if (!$this->ebay_item_id) {
+            session()->flash('error', 'Informe o ID do item da eBay ou cole a URL.');
+            return;
+        }
+
+        $appId = config('services.ebay.app_id');
+        if (!$appId) {
+            session()->flash('error', 'Configure EBAY_APP_ID no .env.');
+            return;
+        }
+
+        $response = Http::get('https://open.api.ebay.com/shopping', [
+            'callname' => 'GetSingleItem',
+            'responseencoding' => 'JSON',
+            'appid' => $appId,
+            'siteid' => 0,
+            'version' => 967,
+            'ItemID' => $this->ebay_item_id,
+            'IncludeSelector' => 'Pictures',
+        ]);
+
+        if (!$response->ok()) {
+            session()->flash('error', 'Falha ao consultar a eBay.');
+            return;
+        }
+
+        $data = $response->json();
+        $url = $data['Item']['PictureURL'][0] ?? $data['Item']['GalleryURL'] ?? null;
+        if (!$url) {
+            session()->flash('error', 'Imagem n?o encontrada para este item.');
+            return;
+        }
+
+        $local = $this->storeImageLocally($url);
+        $this->image_url = $local ?: $url;
+        session()->flash('success', 'Imagem da eBay carregada.');
+    }
+
+    private function extractEbayItemIdFromUrl(?string $url): ?string
+    {
+        if (!$url) {
+            return null;
+        }
+        $patterns = [
+            '/\/itm\/\d+(?:\?.*)?$/i',
+        ];
+
+        if (preg_match('/\/itm\/(?:[^\/]+\/)?(\d+)/i', $url, $m)) {
+            return $m[1];
+        }
+
+        if (preg_match('/item\/(\d+)/i', $url, $m)) {
+            return $m[1];
+        }
+
+        return null;
+    }
+
+    private function storeImageLocally(string $url): ?string
+    {
+        try {
+            $response = Http::get($url);
+            if (!$response->ok()) {
+                return null;
+            }
+            $ext = 'jpg';
+            if (preg_match('/\.(jpe?g|png|webp)/i', $url, $m)) {
+                $ext = strtolower($m[1]);
+            }
+            $filename = 'products/' . Str::uuid()->toString() . '.' . $ext;
+            $dir = public_path('images/products');
+            if (!is_dir($dir)) {
+                mkdir($dir, 0755, true);
+            }
+            $full = public_path('images/' . $filename);
+            file_put_contents($full, $response->body());
+            return asset('images/' . $filename);
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+
+    private function fetchEbayImageSilently(): bool
+    {
+        if (!$this->ebay_item_id) {
+            return false;
+        }
+
+        $appId = config('services.ebay.app_id');
+        if (!$appId) {
+            return false;
+        }
+
+        $response = Http::get('https://open.api.ebay.com/shopping', [
+            'callname' => 'GetSingleItem',
+            'responseencoding' => 'JSON',
+            'appid' => $appId,
+            'siteid' => 0,
+            'version' => 967,
+            'ItemID' => $this->ebay_item_id,
+            'IncludeSelector' => 'Pictures',
+        ]);
+
+        if (!$response->ok()) {
+            return false;
+        }
+
+        $data = $response->json();
+        $url = $data['Item']['PictureURL'][0] ?? $data['Item']['GalleryURL'] ?? null;
+        if (!$url) {
+            return false;
+        }
+
+        $local = $this->storeImageLocally($url);
+        $this->image_url = $local ?: $url;
+        return true;
+    }
+
     public function cancelEdit(): void
     {
         $this->resetForm();
@@ -320,6 +493,8 @@ class ManageProducts extends Component
         $this->reset([
             'name',
             'imei',
+            'image_url',
+            'ebay_item_id',
             'purchase_price_usd',
             'transport_usd',
             'exchange_rate',
@@ -330,6 +505,7 @@ class ManageProducts extends Component
             'customs_fee',
             'other_costs',
             'sale_price_kz',
+            'public_price_kz',
             'operator_profit_percent',
             'account_id',
             'editingId',
@@ -343,6 +519,9 @@ class ManageProducts extends Component
         $this->vat_kz = 0;
         $this->transport_usd = 0;
         $this->operator_profit_percent = 0;
+        $this->public_price_kz = null;
+        $this->image_url = null;
+        $this->ebay_item_id = null;
         $this->activeTab = 'stock';
 
         $latestRate = ExchangeRate::latest('id')->value('rate');

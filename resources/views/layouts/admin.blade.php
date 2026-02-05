@@ -50,7 +50,7 @@
     {{-- SIDEBAR --}}
     <aside class="main-sidebar sidebar-dark-primary elevation-4">
         <a href="{{ route('admin.dashboard') }}" class="brand-link text-center">
-            <span class="brand-text font-weight-bold">{{ config('app.name', 'Vendedor Mobile') }}</span>
+            <span class="brand-text font-weight-bold">JB Engineer</span>
         </a>
 
         <div class="sidebar">
@@ -109,6 +109,22 @@
                             <p>Auditoria</p>
                         </a>
                     </li>
+
+                    <li class="nav-item">
+                        <a href="{{ route('admin.users') }}" class="nav-link">
+                            <i class="nav-icon fas fa-users"></i>
+                            <p>Utilizadores</p>
+                        </a>
+                    </li>
+
+<li class="nav-item">
+                        <a href="{{ route('admin.requests') }}" class="nav-link">
+                            <i class="nav-icon fas fa-inbox"></i>
+                            <p>Pedidos</p>
+                        </a>
+                    </li>
+
+
 
                 </ul>
             </nav>

@@ -14,6 +14,8 @@ class Product extends Model
     protected $fillable = [
         'name',
         'imei',
+        'image_url',
+        'ebay_item_id',
         'purchase_price_usd',
         'transport_usd',
         'exchange_rate',
@@ -27,6 +29,7 @@ class Product extends Model
         'other_costs',
         'total_cost',
         'sale_price_kz',
+        'public_price_kz',
         'profit_kz',
         'operator_profit_percent',
         'status',

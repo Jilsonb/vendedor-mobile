@@ -29,6 +29,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
     ];
 
     /**
@@ -38,6 +39,7 @@ class User extends Authenticatable
      */
     protected $hidden = [
         'password',
+        'role',
         'remember_token',
         'two_factor_recovery_codes',
         'two_factor_secret',
@@ -73,8 +75,12 @@ public function isAdmin()
 }
 public function isOperator(): bool
 {
-    return $this->role !== 'admin';
+    return $this->role === 'operator';
+}
 
+public function isClient(): bool
+{
+    return $this->role === 'client';
 }
 
 public function sales()
