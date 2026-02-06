@@ -53,26 +53,104 @@
             </div>
         </div>
 
-        <div id="products" class="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            @forelse($products as $product)
-                <div class="bg-white border rounded-lg p-4 shadow-sm">
-                    @if($product->image_url)
-                        <img src="{{ $product->image_url }}" alt="{{ $product->name }}" style="width:100%;height:180px;object-fit:cover;border-radius:8px;">
-                    @endif
-                    <div class="text-lg font-semibold">{{ $product->name }}</div>
-                    <div class="text-sm text-gray-500">IMEI: {{ $product->imei ?? 'N/A' }}</div>
-                    <div class="mt-2 text-emerald-700 font-bold text-xl">
-                        {{ number_format($product->public_price_kz, 2, ',', '.') }} Kz
-                    </div>
+        <div id="products" class="mt-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                @forelse($products as $product)
+                    <div class="group bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-300">
+                        <div class="bg-gradient-to-b from-white to-gray-50">
+                            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                                <div class="bg-white shadow-lg rounded-3xl overflow-hidden">
+                                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                                        <div class="lg:col-span-2 p-8">
+                                            <div class="flex items-center justify-between">
+                                                <div>
+                                                    <h1 class="text-3xl font-extrabold text-gray-900">Marketplace</h1>
+                                                    <p class="mt-1 text-sm text-gray-500">Encontre ofertas e produtos renovados com garantia.</p>
+                                                </div>
+                                                <div class="w-1/3">
+                                                    <input type="text" wire:model.debounce.500ms="search" placeholder="Pesquisar produtos, marcas..." class="w-full border rounded-full px-4 py-2 focus:outline-none">
+                                                </div>
+                                            </div>
 
-                    <button class="mt-4 w-full px-3 py-2 rounded bg-gray-900 text-white"
-                        wire:click="$emit('addToCart', {{ $product->id }})">
-                        Adicionar ao carrinho
-                    </button>
-                </div>
-            @empty
-                <div class="col-span-full text-center text-gray-500">Sem produtos disponíveis.</div>
-            @endforelse
+                                            <div class="mt-8">
+                                                <!-- promotional banner -->
+                                                <div class="rounded-2xl overflow-hidden bg-gradient-to-r from-emerald-500 to-emerald-700 text-white p-6 flex items-center gap-6">
+                                                    <div class="flex-1">
+                                                        <h2 class="text-2xl font-bold">Ofertas imperdíveis</h2>
+                                                        <p class="mt-2 text-sm opacity-90">Aproveite descontos exclusivos e entrega rápida.</p>
+                                                        <div class="mt-4 flex gap-3">
+                                                            <a href="#products" class="inline-block bg-white text-emerald-600 px-4 py-2 rounded-full font-semibold">Ver produtos</a>
+                                                            <a href="/register" class="inline-block border border-white/30 px-4 py-2 rounded-full">Registar</a>
+                                                        </div>
+                                                    </div>
+                                                    <div class="w-48 hidden md:block">
+                                                        <img src="/images/promo-phone.png" alt="promo" class="w-full">
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div id="products" class="mt-8">
+                                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                                                    @forelse($products as $product)
+                                                        <div class="group bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-300">
+                                                            <div class="relative">
+                                                                @if($product->image_url)
+                                                                    <img src="{{ $product->image_url }}" alt="{{ $product->name }}" class="w-full h-56 object-cover">
+                                                                @else
+                                                                    <div class="w-full h-56 bg-gray-100 flex items-center justify-center text-gray-300">Sem imagem</div>
+                                                                @endif
+                                                                <div class="absolute top-3 left-3 bg-white/80 px-3 py-1 rounded-full text-xs font-semibold text-gray-800">{{ $product->condition ?? 'Usado' }}</div>
+                                                                <div class="absolute top-3 right-3 bg-emerald-600 text-white px-3 py-1 rounded-full text-sm font-bold">{{ number_format($product->public_price_kz,0,',','.') }} Kz</div>
+                                                            </div>
+
+                                                            <div class="p-4">
+                                                                <h3 class="text-lg font-semibold text-gray-900 truncate">{{ $product->name }}</h3>
+                                                                <p class="mt-1 text-sm text-gray-500">IMEI: {{ $product->imei ?? 'N/A' }}</p>
+
+                                                                <div class="mt-4 flex items-center justify-between gap-3">
+                                                                    <button class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-gray-900 text-white text-sm hover:bg-gray-800"
+                                                                        wire:click="$emit('addToCart', {{ $product->id }})">
+                                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4"></path></svg>
+                                                                        Adicionar
+                                                                    </button>
+
+                                                                    <button class="px-4 py-2 rounded-full border text-sm text-gray-700" wire:click="selectProduct({{ $product->id }})">Solicitar</button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    @empty
+                                                        <div class="col-span-full text-center text-gray-500">Sem produtos disponíveis.</div>
+                                                    @endforelse
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <aside class="p-6 border-l hidden lg:block">
+                                            <h4 class="text-sm font-semibold text-gray-700">Filtros</h4>
+                                            <div class="mt-4 space-y-4">
+                                                <div>
+                                                    <label class="block text-xs text-gray-500">Estado</label>
+                                                    <select wire:model="filter_condition" class="w-full border rounded px-3 py-2 text-sm">
+                                                        <option value="">Todos</option>
+                                                        <option value="novo">Novo</option>
+                                                        <option value="usado">Usado</option>
+                                                    </select>
+                                                </div>
+                                                <div>
+                                                    <label class="block text-xs text-gray-500">Preço até</label>
+                                                    <input type="number" wire:model="max_price" class="w-full border rounded px-3 py-2 text-sm" placeholder="Kz">
+                                                </div>
+                                            </div>
+                                        </aside>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @empty
+                    <div class="col-span-full text-center text-gray-500">Sem produtos disponíveis.</div>
+                @endforelse
+            </div>
         </div>
 
         <div class="mt-10 bg-white border rounded-lg p-6">
