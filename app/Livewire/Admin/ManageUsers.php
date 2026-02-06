@@ -16,10 +16,22 @@ class ManageUsers extends Component
         }
 
         $user = User::findOrFail($userId);
+        $previous = $user->role;
         $user->role = $role;
         $user->save();
 
+        // flash a friendly message for the admin
         session()->flash('success', 'Permissão atualizada.');
+
+        // if the user was promoted to operator, notify them by email
+        if ($previous !== 'operator' && $role === 'operator') {
+            try {
+                $user->notify(new \App\Notifications\RoleChanged('operator'));
+            } catch (\Exception $e) {
+                // keep silent on notification failures, but log if needed
+                logger()->error('Failed to notify user of role change: ' . $e->getMessage());
+            }
+        }
     }
 
     public function render()

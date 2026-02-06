@@ -57,92 +57,148 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 @forelse($products as $product)
                     <div class="group bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-300">
-                        <div class="bg-gradient-to-b from-white to-gray-50">
+                        <div class="bg-white">
                             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-                                <div class="bg-white shadow-lg rounded-3xl overflow-hidden">
-                                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                                        <div class="lg:col-span-2 p-8">
-                                            <div class="flex items-center justify-between">
-                                                <div>
-                                                    <h1 class="text-3xl font-extrabold text-gray-900">Marketplace</h1>
-                                                    <p class="mt-1 text-sm text-gray-500">Encontre ofertas e produtos renovados com garantia.</p>
-                                                </div>
-                                                <div class="w-1/3">
-                                                    <input type="text" wire:model.debounce.500ms="search" placeholder="Pesquisar produtos, marcas..." class="w-full border rounded-full px-4 py-2 focus:outline-none">
-                                                </div>
-                                            </div>
+                                <!-- Hero (left text, right image) -->
+                                <section class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                                    <div class="space-y-6">
+                                        <h1 class="text-4xl font-extrabold leading-tight text-gray-900">Loja de Eletrónicos Renovados</h1>
+                                        <p class="text-lg text-gray-600">Peças verificadas, garantia e entregas rápidas. Encontre telemóveis, acessórios e muito mais.</p>
 
-                                            <div class="mt-8">
-                                                <!-- promotional banner -->
-                                                <div class="rounded-2xl overflow-hidden bg-gradient-to-r from-emerald-500 to-emerald-700 text-white p-6 flex items-center gap-6">
-                                                    <div class="flex-1">
-                                                        <h2 class="text-2xl font-bold">Ofertas imperdíveis</h2>
-                                                        <p class="mt-2 text-sm opacity-90">Aproveite descontos exclusivos e entrega rápida.</p>
-                                                        <div class="mt-4 flex gap-3">
-                                                            <a href="#products" class="inline-block bg-white text-emerald-600 px-4 py-2 rounded-full font-semibold">Ver produtos</a>
-                                                            <a href="/register" class="inline-block border border-white/30 px-4 py-2 rounded-full">Registar</a>
-                                                        </div>
-                                                    </div>
-                                                    <div class="w-48 hidden md:block">
-                                                        <img src="/images/promo-phone.png" alt="promo" class="w-full">
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <div id="products" class="mt-8">
-                                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                                                    @forelse($products as $product)
-                                                        <div class="group bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-300">
-                                                            <div class="relative">
-                                                                @if($product->image_url)
-                                                                    <img src="{{ $product->image_url }}" alt="{{ $product->name }}" class="w-full h-56 object-cover">
-                                                                @else
-                                                                    <div class="w-full h-56 bg-gray-100 flex items-center justify-center text-gray-300">Sem imagem</div>
-                                                                @endif
-                                                                <div class="absolute top-3 left-3 bg-white/80 px-3 py-1 rounded-full text-xs font-semibold text-gray-800">{{ $product->condition ?? 'Usado' }}</div>
-                                                                <div class="absolute top-3 right-3 bg-emerald-600 text-white px-3 py-1 rounded-full text-sm font-bold">{{ number_format($product->public_price_kz,0,',','.') }} Kz</div>
-                                                            </div>
-
-                                                            <div class="p-4">
-                                                                <h3 class="text-lg font-semibold text-gray-900 truncate">{{ $product->name }}</h3>
-                                                                <p class="mt-1 text-sm text-gray-500">IMEI: {{ $product->imei ?? 'N/A' }}</p>
-
-                                                                <div class="mt-4 flex items-center justify-between gap-3">
-                                                                    <button class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-gray-900 text-white text-sm hover:bg-gray-800"
-                                                                        wire:click="$emit('addToCart', {{ $product->id }})">
-                                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4"></path></svg>
-                                                                        Adicionar
-                                                                    </button>
-
-                                                                    <button class="px-4 py-2 rounded-full border text-sm text-gray-700" wire:click="selectProduct({{ $product->id }})">Solicitar</button>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    @empty
-                                                        <div class="col-span-full text-center text-gray-500">Sem produtos disponíveis.</div>
-                                                    @endforelse
-                                                </div>
-                                            </div>
+                                        <div class="flex items-center gap-4">
+                                            <a href="#products" class="inline-flex items-center gap-2 bg-emerald-600 text-white px-5 py-3 rounded-full font-semibold">Ver produtos</a>
+                                            <a href="/contact" class="text-emerald-600 font-medium">Contacte-nos</a>
                                         </div>
 
-                                        <aside class="p-6 border-l hidden lg:block">
-                                            <h4 class="text-sm font-semibold text-gray-700">Filtros</h4>
-                                            <div class="mt-4 space-y-4">
-                                                <div>
-                                                    <label class="block text-xs text-gray-500">Estado</label>
-                                                    <select wire:model="filter_condition" class="w-full border rounded px-3 py-2 text-sm">
-                                                        <option value="">Todos</option>
-                                                        <option value="novo">Novo</option>
-                                                        <option value="usado">Usado</option>
-                                                    </select>
-                                                </div>
-                                                <div>
-                                                    <label class="block text-xs text-gray-500">Preço até</label>
-                                                    <input type="number" wire:model="max_price" class="w-full border rounded px-3 py-2 text-sm" placeholder="Kz">
+                                        <div class="mt-6">
+                                            <input type="text" wire:model.debounce.500ms="search" placeholder="Pesquisar por modelo, marca ou IMEI" class="w-full border rounded-full px-4 py-3 focus:ring-2 focus:ring-emerald-300">
+                                        </div>
+                                    </div>
+
+                                    <div class="relative">
+                                        <img src="/images/hero-store.jpg" alt="hero" class="w-full rounded-2xl shadow-lg object-cover h-80 md:h-[480px] lg:h-[520px] w-full">
+                                        <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent rounded-2xl"></div>
+                                        <div class="absolute bottom-6 left-6 bg-white/95 px-4 py-3 rounded-lg shadow">
+                                            <div class="text-xs text-gray-500">Promoção</div>
+                                            <div class="font-bold text-lg text-gray-900">Até 40% off em modelos selecionados</div>
+                                        </div>
+                                    </div>
+                                </section>
+
+                                <!-- Categories horizontal -->
+                                <nav class="mt-10">
+                                    <div class="overflow-x-auto no-scrollbar -mx-4 px-4">
+                                        <div class="inline-flex gap-4 items-center">
+                                            @foreach($categories as $category)
+                                                <button wire:click="filterByCategory('{{ $category->slug }}')" class="inline-flex flex-col items-center px-4 py-3 rounded-2xl hover:bg-gray-100">
+                                                    <img src="{{ $category->icon_url ?? '/images/category-placeholder.png' }}" class="w-12 h-12 object-cover rounded-full" alt="{{ $category->name }}">
+                                                    <span class="mt-2 text-sm text-gray-700">{{ $category->name }}</span>
+                                                </button>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                </nav>
+
+                                <div class="mt-10 grid grid-cols-1 lg:grid-cols-4 gap-8">
+                                    <!-- Main products -->
+                                    <main class="lg:col-span-3">
+                                        <div id="products" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                                            @forelse($products as $product)
+                                                <article class="bg-white border rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-200">
+                                                    <!-- Card header: avatar, seller, time -->
+                                                    <header class="flex items-center gap-3 p-4">
+                                                        <div class="shrink-0">
+                                                            @if(optional($product->creator)->profile_photo_path ?? false)
+                                                                <img src="{{ optional($product->creator)->profile_photo_url }}" alt="{{ optional($product->creator)->name }}" class="w-10 h-10 rounded-full object-cover">
+                                                            @else
+                                                                <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-semibold">{{ strtoupper(substr(optional($product->creator)->name ?? 'U',0,1)) }}</div>
+                                                            @endif
+                                                        </div>
+
+                                                        <div class="flex-1 min-w-0">
+                                                            <div class="flex items-center justify-between">
+                                                                <div>
+                                                                    <div class="text-sm font-semibold text-gray-900 truncate">{{ optional($product->creator)->name ?? 'Vendedor' }}</div>
+                                                                    <div class="text-xs text-gray-500">{{ $product->created_at->diffForHumans() }}</div>
+                                                                </div>
+                                                                <div class="text-xs text-gray-400">{{ $product->status ?? '' }}</div>
+                                                            </div>
+                                                        </div>
+                                                    </header>
+
+                                                    <!-- Image / media -->
+                                                    <div class="w-full bg-gray-50">
+                                                        @if($product->image_url)
+                                                            <img src="{{ $product->image_url }}" alt="{{ $product->name }}" class="w-full h-96 object-cover">
+                                                        @else
+                                                            <div class="w-full h-96 bg-gray-100 flex items-center justify-center text-gray-300">Sem imagem</div>
+                                                        @endif
+                                                    </div>
+
+                                                    <!-- Content -->
+                                                    <div class="p-4">
+                                                        <h3 class="text-lg font-semibold text-gray-900">{{ $product->name }}</h3>
+                                                        <p class="mt-2 text-sm text-gray-600">IMEI: {{ $product->imei ?? 'N/A' }}</p>
+
+                                                        <div class="mt-4 flex items-center justify-between">
+                                                            <div class="flex items-center gap-4">
+                                                                <div class="flex items-center gap-2 text-gray-500">
+                                                                    <button class="inline-flex items-center gap-2 text-sm hover:text-rose-600">
+                                                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor"><path d="M3.172 5.172a4 4 0 015.657 0L10 6.343l1.172-1.171a4 4 0 115.657 5.657L10 18.829l-6.829-6.829a4 4 0 010-5.657z"/></svg>
+                                                                        <span class="text-sm">{{ $product->likes_count ?? 0 }}</span>
+                                                                    </button>
+
+                                                                    <button class="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-gray-700">
+                                                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor"><path d="M18 10c0 3.866-3.582 7-8 7a8.64 8.64 0 01-3-.5L2 17l1.5-3A7.97 7.97 0 012 10c0-3.866 3.582-7 8-7s8 3.134 8 7z"/></svg>
+                                                                        <span>0</span>
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="text-right">
+                                                                <div class="text-2xl font-bold text-emerald-600">{{ number_format($product->public_price_kz,0,',','.') }} Kz</div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- Actions row -->
+                                                    <div class="px-4 pb-4">
+                                                        <div class="mt-2 flex items-center gap-3">
+                                                            <button wire:click="$emit('addToCart', {{ $product->id }})" class="flex-1 inline-flex items-center justify-center gap-2 bg-emerald-600 text-white px-4 py-3 rounded-full font-semibold">Adicionar ao carrinho</button>
+                                                            <button wire:click="selectProduct({{ $product->id }})" class="px-4 py-3 rounded-full border text-sm">Solicitar</button>
+                                                            <button class="px-3 py-3 rounded-full border text-sm text-gray-600 hover:bg-gray-100" title="Partilhar">
+                                                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor"><path d="M15 8a3 3 0 10-2.83-4H9a3 3 0 100 6h3.17A3 3 0 0015 8zM4 12a3 3 0 116 0v3a3 3 0 11-6 0v-3z"/></svg>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </article>
+                                            @empty
+                                                <div class="col-span-full text-center text-gray-500">Sem produtos disponíveis.</div>
+                                            @endforelse
+                                        </div>
+                                    </main>
+
+                                    <!-- Sidebar (destaques & cart) -->
+                                    <aside class="hidden lg:block">
+                                        <div class="sticky top-6 space-y-6">
+                                            <div class="bg-white border rounded-xl p-4 shadow-sm">
+                                                <h4 class="text-sm font-semibold">Destaques</h4>
+                                                <div class="mt-3 space-y-3">
+                                                    @foreach($featured as $f)
+                                                        <div class="flex items-center gap-3">
+                                                            <img src="{{ $f->image_url ?? '/images/product-thumb.png' }}" class="w-12 h-12 object-cover rounded-md" alt="">
+                                                            <div>
+                                                                <div class="text-sm font-medium">{{ $f->name }}</div>
+                                                                <div class="text-xs text-gray-500">{{ number_format($f->public_price_kz,0,',','.') }} Kz</div>
+                                                            </div>
+                                                        </div>
+                                                    @endforeach
                                                 </div>
                                             </div>
-                                        </aside>
-                                    </div>
+
+                                            @livewire('cart')
+                                        </div>
+                                    </aside>
                                 </div>
                             </div>
                         </div>
