@@ -122,6 +122,21 @@
                         </x-slot>
                     </x-dropdown>
                 </div>
+                <!-- Cart Dropdown -->
+                <div class="ms-3 relative">
+                    <div x-data="{ open: false }" class="relative">
+                        <button @click="open = !open" class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 hover:bg-gray-50 focus:outline-none">
+                            <svg class="size-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .96.375 1.07.88l1.518 7.4a2.25 2.25 0 002.207 1.77h7.47a2.25 2.25 0 002.207-1.77l1.518-7.4A1.125 1.125 0 0020.364 3H4.5" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 21a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM9 21a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
+                            </svg>
+                        </button>
+
+                        <div x-show="open" x-cloak @click.away="open = false" class="absolute right-0 mt-2 z-50">
+                            @livewire('cart')
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <!-- Hamburger -->
