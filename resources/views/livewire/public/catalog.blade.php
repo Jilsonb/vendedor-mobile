@@ -20,7 +20,40 @@
             </div>
         </div>
 
-        <div class="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Promotional hero: marketplace preview for visitors -->
+        <div class="mt-10">
+            <div class="bg-gradient-to-r from-rose-50 via-white to-indigo-50 border rounded-lg p-6 flex flex-col md:flex-row items-center gap-6 shadow-md">
+                <div class="flex-1">
+                    <h2 class="text-2xl md:text-3xl font-extrabold text-gray-900">Marketplace JB — produtos premium, ofertas especiais</h2>
+                    <p class="mt-2 text-gray-600">Veja iPhone e MacBook selecionados. Torne-se cliente para receber financiamento, garantias e atendimento prioritário.</p>
+
+                    <div class="mt-4 flex flex-wrap gap-3">
+                        <a href="{{ route('register') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-emerald-600 text-white shadow">Quero ser cliente</a>
+                        <a href="{{ route('login') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded border">Já sou cliente</a>
+                        <a href="#products" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-gray-900 text-white">Ver produtos</a>
+                    </div>
+                </div>
+
+                <div class="w-full md:w-1/3 grid grid-cols-2 gap-3">
+                    <div class="rounded-lg overflow-hidden shadow-lg bg-white">
+                        <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=9c6d2b7c" alt="iPhone" class="w-full h-28 object-cover">
+                        <div class="p-3">
+                            <div class="text-sm font-semibold">iPhone selecionado</div>
+                            <div class="text-xs text-gray-500">Comece com entrada reduzida</div>
+                        </div>
+                    </div>
+                    <div class="rounded-lg overflow-hidden shadow-lg bg-white">
+                        <img src="https://images.unsplash.com/photo-1517336714731-489689fd1ca8?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=1f8a8f" alt="MacBook" class="w-full h-28 object-cover">
+                        <div class="p-3">
+                            <div class="text-sm font-semibold">MacBook Pro</div>
+                            <div class="text-xs text-gray-500">Parcelas acessíveis</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="products" class="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             @forelse($products as $product)
                 <div class="bg-white border rounded-lg p-4 shadow-sm">
                     @if($product->image_url)
