@@ -8,6 +8,9 @@ use App\Models\Product;
 class Cart extends Component
 {
     public $items = [];
+    protected $listeners = [
+        'addToCart' => 'add',
+    ];
 
     public function mount()
     {

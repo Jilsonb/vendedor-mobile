@@ -66,8 +66,8 @@
                     </div>
 
                     <button class="mt-4 w-full px-3 py-2 rounded bg-gray-900 text-white"
-                        wire:click="selectProduct({{ $product->id }})">
-                        Solicitar este produto
+                        wire:click="$emit('addToCart', {{ $product->id }})">
+                        Adicionar ao carrinho
                     </button>
                 </div>
             @empty
